@@ -3,7 +3,7 @@
     "rewrites": [
         {
             "source": "/(.*)",
-            "destination": "/Server.js"
+            "destination": "/server.js"
         }
     ]
 }
