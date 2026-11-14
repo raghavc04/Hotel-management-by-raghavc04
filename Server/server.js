@@ -5,9 +5,13 @@ import connectDB from "./config/db.js"
 import { clerkMiddleware} from '@clerk/express'
 import clerkWebhooks from './controllers/clerkWebhooks.js'
 import userRouter from './routes/userRoutes.js'
+import hotelRouter from "./routes/hotelRoutes.js"
+import connectCloudinary from "./config/cloudinary.js"
+import roomRouter from "./routes/roomRoutes.js"
 
 // connect to database
 connectDB();
+connectCloudinary();
 
 const app = express()
 app.use(cors()) //enable cors
@@ -23,6 +27,12 @@ app.get("/", (req, res) => {
     res.send("API IS working")
 })
 app.use("/api/user", userRouter)
+app.use('/api/hotels', hotelRouter)
+app.use('/api/rooms', roomRouter)
 
 // Export for Vercel
+const PORT = process.env.PORT || 3000
+app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`)
+})
 export default app
