@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link,  useLocation } from 'react-router-dom';
 import { assets } from '../assets/assets';
-import { useClerk, useUser, UserButton } from '@clerk/clerk-react';
+import { useClerk, UserButton } from '@clerk/clerk-react';
+import { useAppContext } from '../context/AppContext';
 
 
 const BookIcon = () =>(
@@ -22,24 +23,12 @@ const Navbar = () => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const {openSignIn} = useClerk();
-    const {user} = useUser();
-    const navigate = useNavigate();
+
     const location = useLocation();
 
+    const {user, navigate, isOwner, setShowHotelReg} = useAppContext();
+
     useEffect(() => {
-
-     if(location.pathname !== '/'){
-        setIsScrolled(true);
-        return;
-     } else{
-      setIsScrolled(false);
-     }
-     setIsScrolled(prev=>location.pathname !== '/' ? true : prev);
-
-
-
-
-
         const handleScroll = () => {
             setIsScrolled(window.scrollY > 10);
         };
@@ -59,14 +48,18 @@ const Navbar = () => {
                 {/* Desktop Nav */}
                 <div className="hidden md:flex items-center gap-4 lg:gap-8">
                     {navLinks.map((link, i) => (
-                        <a key={i} href={link.path} className={`group flex flex-col gap-0.5 ${isScrolled ? "text-gray-700" : "text-white"}`}>
+                        <Link key={i} to={link.path} className={`group flex flex-col gap-0.5 ${isScrolled ? "text-gray-700" : "text-white"}`}>
                             {link.name}
                             <div className={`${isScrolled ? "bg-gray-700" : "bg-white"} h-0.5 w-0 group-hover:w-full transition-all duration-300`} />
-                        </a>
+                        </Link>
                     ))}
-                    <button className={`border px-4 py-1 text-sm font-light rounded-full cursor-pointer ${isScrolled ? 'text-black' : 'text-white'} transition-all`} onClick={() => navigate('/owner')}>
-                        Dashboard
+
+                 { user && (
+                    <button className={`border px-4 py-1 text-sm font-light rounded-full cursor-pointer ${isScrolled ? 'text-black' : 'text-white'} transition-all`} onClick={() => isOwner ? navigate('/owner') : setShowHotelReg(true)}>
+                        {isOwner ?  "Dashboard" : 'List Your Hotel'}
                     </button>
+
+                    )}
                 </div>
 
                 {/* Desktop Right */}
@@ -83,7 +76,7 @@ const Navbar = () => {
 
                     :
 
-                    ( <button onClick={user ? () => openSignIn() : () => openSignIn()} className={`px-8 py-2.5 rounded-full ml-4 cursor-pointer transition-all duration-500 ${isScrolled ? "bg-white text-black" : "text-white bg-black"}`}>
+                    ( <button onClick={() => openSignIn()} className={`px-8 py-2.5 rounded-full ml-4 cursor-pointer transition-all duration-500 ${isScrolled ? "bg-white text-black" : "text-white bg-black"}`}>
                         Login
                     </button>)
                    }
@@ -113,16 +106,18 @@ const Navbar = () => {
                     </button>
 
                     {navLinks.map((link, i) => (
-                        <a key={i} href={link.path} onClick={() => setIsMenuOpen(false)}>
+                        <Link key={i} to={link.path} onClick={() => setIsMenuOpen(false)}>
                             {link.name}
-                        </a>
+                        </Link>
                     ))}
 
-                    {user  && <button className="border px-4 py-1 text-sm font-light rounded-full cursor-pointer transition-all" onClick={() => navigate('/owner')}>
-                        Dashboard
-                    </button>}
+                    {user && (
+                        <button className="border px-4 py-1 text-sm font-light rounded-full cursor-pointer transition-all" onClick={() => isOwner ? navigate('/owner') : setShowHotelReg(true)}>
+                            {isOwner ? "Dashboard" : 'List Your Hotel'}
+                        </button>
+                    )}
 
-                    {!user && <button className="bg-black text-white px-8 py-2.5 rounded-full transition-all duration-500 cursor-pointer" onClick={user ? () => openSignIn() : () => openSignIn()}>
+                    {!user && <button className="bg-black text-white px-8 py-2.5 rounded-full transition-all duration-500 cursor-pointer" onClick={() => openSignIn()}>
                         Login
                     </button>}
                 </div>

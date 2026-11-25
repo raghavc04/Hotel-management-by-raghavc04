@@ -5,7 +5,7 @@ import User from '../models/User.js'
 
 export const registerHotel = async (req, res) => {
     try {
-        const { name, adress, contact, city } = req.body;
+        const { name, address, contact, city } = req.body;
         const owner = req.user._id;
 
         //check if user already registered
@@ -15,7 +15,7 @@ export const registerHotel = async (req, res) => {
         }
       await Hotel.create({
         name,
-        adress,
+        address,
         contact,
         owner,
         city
