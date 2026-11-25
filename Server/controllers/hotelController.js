@@ -26,3 +26,18 @@ export const registerHotel = async (req, res) => {
         res.status(500).json({ message: error.message });
     }
 }
+
+export const getHotelByOwner = async (req, res) => {
+    try {
+        const owner = req.user._id;
+        const hotel = await Hotel.findOne({ owner });
+        
+        if (hotel) {
+            res.json({ success: true, hotel });
+        } else {
+            res.json({ success: true, hotel: null });
+        }
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+}

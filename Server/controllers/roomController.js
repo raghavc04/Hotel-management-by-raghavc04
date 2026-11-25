@@ -7,26 +7,29 @@ import { v2 as cloudinary } from 'cloudinary';
 export const createRoom = async (req, res) => {
     try {
         const {  roomType, pricePerNight, amenities } = req.body;
-        const hotel = await Hotel.findOne({owner:req.auth.userId});
+        const hotel = await Hotel.findOne({owner:req.user._id});
       if(!hotel){
         return res.status(404).json({ message: "Hotel not found" });
       }
-      //upload images to cloudinary
-      const uploadImages = req.files.map(file);
-        const response = await cloudinary.uploader.upload(file.path);
-        return response.secure_url;
-       
-        //wait for all images to be uploaded
-       const images = await Promise.all(uploadImages);
+      // Convert images to base64 strings (skip Cloudinary for now)
+      const images = req.files.map(file => {
+        return `data:${file.mimetype};base64,${file.buffer.toString('base64')}`;
+      });
+
+       // Parse amenities and extract only the ones that are true
+       const amenitiesObj = JSON.parse(amenities);
+       const selectedAmenities = Object.keys(amenitiesObj).filter(key => amenitiesObj[key] === true);
+
        await Room.create({
         hotel: hotel._id,
         roomType,
         pricePerNight: +pricePerNight,
-        amenities: JSON.parse(amenities),
+        amenities: selectedAmenities,
         images,
        });
        res.json({ success: true, message: "Room created successfully" });
     } catch (error) {
+        console.error("Error creating room:", error);
         res.status(500).json({ message: error.message });
     }
 }
@@ -51,7 +54,7 @@ export const getRooms = async (req, res) => {
 // api to get all rooms for specific hotel
 export const getOwnerRooms = async (req, res) => {
     try {
-       const hotelData = await Hotel({owner: req.user.id}); 
+       const hotelData = await Hotel.findOne({owner: req.user._id});
        const rooms = await Room.find({hotel: hotelData._id.toString()}).populate('hotel');
        res.json({ success: true, rooms });
     } catch (error) {

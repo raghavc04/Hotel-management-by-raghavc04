@@ -19,6 +19,20 @@ export const AppProvider = ({ children }) => {
     const [isOwner, setIsOwner] = useState(false);
     const [showHotelReg, setShowHotelReg] = useState(false);
     const [searchedCities, setSearchedCities] = useState([]);
+    const [rooms, setRooms] = useState([]);
+
+    const fetchRooms = async ()=>{
+        try {
+            const {data} = await axios.get('/api/rooms')
+            if (data.success) {
+                setRooms(data.rooms);
+            } else{
+                toast.error(data.message);
+            }
+        } catch (error) {
+            console.error("Failed to fetch rooms:", error);
+        }
+    }
 
     const fetchUser = async ()=>{
         try {
@@ -38,7 +52,9 @@ export const AppProvider = ({ children }) => {
             }, 5000);
          }
         } catch (error) {
-          toast.error("Failed to fetch user details");
+          console.error("Failed to fetch user details:", error);
+          // Don't show toast error - user might not exist in DB yet
+          // The middleware will create the user on first request
         }
     }
 
@@ -48,8 +64,12 @@ export const AppProvider = ({ children }) => {
         }
     }, [user]);
 
+     useEffect(() => {
+        fetchRooms();
+    }, []);
+
   const value ={
-   currency, navigate, user, getToken, isOwner, setIsOwner, axios, showHotelReg, setShowHotelReg, searchedCities, setSearchedCities
+   currency, navigate, user, getToken, isOwner, setIsOwner, axios, showHotelReg, setShowHotelReg, searchedCities, setSearchedCities, rooms, setRooms
   }
 
     return (

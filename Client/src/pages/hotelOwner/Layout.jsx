@@ -1,9 +1,17 @@
 import Navbar from '@/components/hotelOwner/Navbar'
 import Sidebar from '@/components/hotelOwner/Sidebar'
-import React from 'react' // eslint-disable-line
-import { Outlet } from 'react-router-dom'
+import { useAppContext } from '@/context/AppContext'
+import React, { useEffect } from 'react' // eslint-disable-line
+import { Navigate, Outlet } from 'react-router-dom'
 
 const Layout = () => {
+  const {isOwner, navigate} = useAppContext()
+
+  useEffect(() => {
+    if (!isOwner) {
+      navigate('/')
+    }
+  }, [isOwner])
   return (
     <div className='flex flex-col h-screen'>
       <Navbar/>
