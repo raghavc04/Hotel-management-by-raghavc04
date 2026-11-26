@@ -5,7 +5,7 @@ A full-stack hotel booking platform that allows hotel owners to manage their pro
 ## 🚀 Features
 
 - **User Authentication**: Secure authentication via Clerk
-- **User Roles**: 
+- **User Roles**:
   - Regular users can browse hotels, view room details, and make bookings
   - Hotel owners can register hotels, add rooms, and manage their listings
 - **Hotel Management**: Hotel owners can register hotels with full details
