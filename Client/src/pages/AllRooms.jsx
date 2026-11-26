@@ -117,7 +117,7 @@ const filterDestination = (room) => {
 
 // Filter and sort rooms based on the selected filters and sort option
 const filteredRooms = useMemo(() => {
-  return rooms.filter(room => matchesRoomType(room) && matchesPriceRange(room) && filterDestination(room)).sort(sortRooms);
+  return rooms.filter(room => matchesRoomTypes(room) && matchesPriceRange(room) && filterDestination(room)).sort(sortRooms);
 }, [rooms, selectedFilters, selectedSort]);
 
 //clear all filters
