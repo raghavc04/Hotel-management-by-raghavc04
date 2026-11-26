@@ -11,6 +11,7 @@ A full-stack hotel booking platform that allows hotel owners to manage their pro
 - **Hotel Management**: Hotel owners can register hotels with full details
 - **Room Management**: Add rooms with amenities, images, pricing, and availability
 - **Booking System**: Users can book rooms with check-in/check-out dates
+- **Payment Integration**: Stripe payment processing for secure online payments
 - **Image Upload**: Cloudinary integration for storing room/hotel images
 - **Email Notifications**: Automated email confirmations for bookings
 - **Recent Searches**: Track user's recently searched cities
@@ -31,6 +32,7 @@ A full-stack hotel booking platform that allows hotel owners to manage their pro
 - **Express.js** - Web framework
 - **MongoDB** - Database (via Mongoose)
 - **Clerk Backend** - Authentication & webhooks
+- **Stripe** - Payment processing
 - **Cloudinary** - Cloud image storage
 - **Nodemailer** - Email sending
 - **Multer** - File upload handling
@@ -42,6 +44,7 @@ A full-stack hotel booking platform that allows hotel owners to manage their pro
 - Node.js (v18 or higher)
 - MongoDB Atlas account (or local MongoDB)
 - Clerk account
+- Stripe account
 - Cloudinary account
 - SMTP service (e.g., Brevo/Sendinblue)
 
@@ -71,6 +74,7 @@ npm install
 - `mongoose` - MongoDB ODM
 - `multer` - File upload handling
 - `nodemailer` - Email sending
+- `stripe` - Payment processing
 - `svix` - Webhook signature verification
 - `nodemon` - Dev server (devDependency)
 
@@ -109,6 +113,10 @@ CLERK_PUBLISHABLE_KEY=pk_test_your_clerk_publishable_key
 CLERK_SECRET_KEY=sk_test_your_clerk_secret_key
 CLERK_WEBHOOK_SECRET=whsec_your_webhook_secret
 
+# Stripe Payment Integration
+STRIPE_SECRET_KEY=sk_test_your_stripe_secret_key
+STRIPE_WEBHOOK_SECRET=whsec_your_stripe_webhook_secret
+
 # Cloudinary (Image Storage)
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
@@ -124,8 +132,9 @@ SMTP_PASS=your_smtp_password
 
 1. **MongoDB URI**: Sign up at [MongoDB Atlas](https://www.mongodb.com/atlas), create a cluster, and get your connection string
 2. **Clerk Keys**: Sign up at [Clerk](https://clerk.com), create an application, and get keys from Dashboard
-3. **Cloudinary**: Sign up at [Cloudinary](https://cloudinary.com), get API credentials from Dashboard
-4. **SMTP**: Sign up at [Brevo (Sendinblue)](https://www.brevo.com) or any SMTP service
+3. **Stripe Keys**: Sign up at [Stripe](https://stripe.com), go to Developers > API keys to get your secret key, and set up webhooks in Developers > Webhooks to get the webhook secret
+4. **Cloudinary**: Sign up at [Cloudinary](https://cloudinary.com), get API credentials from Dashboard
+5. **SMTP**: Sign up at [Brevo (Sendinblue)](https://www.brevo.com) or any SMTP service
 
 #### Client Environment Variables
 
@@ -138,6 +147,37 @@ VITE_CURRENCY=$
 ```
 
 **Note:** The `VITE_CLERK_PUBLISHABLE_KEY` should match the one used in the server.
+
+### Stripe Local Testing (Optional)
+
+To test Stripe payments locally during development:
+
+1. **Install Stripe CLI**:
+   ```bash
+   # On Windows (using PowerShell)
+   scoop bucket add stripe
+   scoop install stripe
+
+   # Or download from https://stripe.com/docs/stripe-cli
+   ```
+
+2. **Login to Stripe**:
+   ```bash
+   stripe login
+   ```
+
+3. **Forward webhooks to your local server**:
+   ```bash
+   stripe listen --forward-to localhost:3000/api/stripe/webhook
+   ```
+
+4. **Copy the webhook secret** from the CLI output and add it to your `.env` as `STRIPE_WEBHOOK_SECRET`
+
+5. **Test payments** using Stripe test cards:
+   - Card number: `4242 4242 4242 4242`
+   - Expiry: Any future date
+   - CVC: Any 3 digits
+   - ZIP: Any 5 digits
 
 ### Step 5: Run the Application
 
@@ -198,7 +238,8 @@ Hotel-management-by-raghavc04/
 │   │   ├── cloudinary.js           # Cloudinary config
 │   │   └── nodemailer.js           # Email config
 │   ├── controllers/                # Route controllers
-│   │   └── clerkWebhooks.js        # Clerk webhook handler
+│   │   ├── clerkWebhooks.js        # Clerk webhook handler
+│   │   └── stripeWebhooks.js       # Stripe webhook handler
 │   ├── middleware/                 # Custom middleware
 │   ├── models/                     # Mongoose models
 │   │   ├── User.js
@@ -287,6 +328,9 @@ Hotel-management-by-raghavc04/
 ### Clerk Webhook (`/api/clerk`)
 - `POST /api/clerk/webhook` - Handle Clerk user events (created, updated, deleted)
 
+### Stripe Webhook (`/api/stripe`)
+- `POST /api/stripe/webhook` - Handle Stripe payment events (payment_intent.succeeded)
+
 ## 🎯 Usage
 
 ### For Regular Users
@@ -294,7 +338,10 @@ Hotel-management-by-raghavc04/
 2. Browse available hotels and rooms
 3. View room details, amenities, and pricing
 4. Book rooms by selecting check-in/check-out dates
-5. View and manage your bookings in "My Bookings"
+5. Choose payment method:
+   - **Pay at Hotel**: Traditional payment at the hotel
+   - **Stripe**: Secure online payment via Stripe (requires Stripe account setup)
+6. View and manage your bookings in "My Bookings"
 
 ### For Hotel Owners
 1. Sign up or log in

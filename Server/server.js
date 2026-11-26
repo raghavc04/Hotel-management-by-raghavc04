@@ -9,6 +9,7 @@ import hotelRouter from "./routes/hotelRoutes.js";
 import connectCloudinary from "./config/cloudinary.js";
 import roomRouter from "./routes/roomRoutes.js";
 import bookingRouter from "./routes/bookingRoutes.js";
+import { stripeWebhooks } from "./controllers/stripeWebhooks.js";
 
 // Connect to database
 connectDB();
@@ -24,6 +25,8 @@ app.use(clerkMiddleware());
 
 // API to listen for Clerk webhook
 app.use("/api/clerk", clerkWebhooks);
+//api to listen stripe webhooks
+app.use("/api/stripe", express.raw({type: 'application/json'}), stripeWebhooks);
 
 // Root API
 app.get("/", (req, res) => {

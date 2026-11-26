@@ -12,6 +12,7 @@ import Dashboard from './pages/hotelOwner/Dashboard'
 import AddRoom from './pages/hotelOwner/AddRoom'
 import ListRoom from './pages/hotelOwner/ListRoom'
 import {Toaster} from 'react-hot-toast'
+import Loader from './components/Loader'
 import { useAppContext } from './context/AppContext'
 
 const App = () => {
@@ -30,6 +31,7 @@ const App = () => {
         <Route path="/rooms/:id" element={<RoomDetails />} />
         <Route path="/my-bookings" element={<MyBookings />} />
         <Route path='/owner' element={<Layout />}>
+        <Route path='loader/:nextUrl' element={<Loader />} />
           <Route index element={<Dashboard/>} />
           <Route path='add-room' element={<AddRoom/>} />
           <Route path='list-room' element={<ListRoom/>} />
